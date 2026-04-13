@@ -1,0 +1,73 @@
+#define _CRT_SECURE_NO_WARNINGS
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int findRSP(char* rsp, int index);
+
+int main() {
+	int n, cnt, del = 0, index = 0;
+	char *rsp, prev;
+	
+	scanf("%d", &n);
+	rsp = malloc(sizeof(char) * n + 1);
+	scanf("%s", rsp);
+
+	while (rsp[index] != 'R') // R 시작
+		index++;
+	cnt = findRSP(rsp, index);
+	index = 0;
+
+	while (rsp[index] != 'S') // S 시작
+		index++;
+	n = findRSP(rsp, index);
+	if (cnt < n)
+		cnt = n;
+	index = 0;
+
+	while (rsp[index] != 'P') // P 시작
+		index++;
+	n = findRSP(rsp, index);
+	if (cnt < n)
+		cnt = n;
+
+	printf("%d", strlen(rsp) - cnt);
+
+	return 0;
+}
+
+int findRSP(char* rsp, int index)
+{
+	int len = strlen(rsp), cnt = 0, set = 0;
+	char prev = rsp[index];
+
+	for (int i = 0; i < len; i++) {
+		index = (index + 1) % len;
+		switch (prev) {
+		case 'R':
+			if (rsp[index] == 'S') {
+				cnt += 1;
+				prev = rsp[index];
+			}
+			break;
+		case 'S':
+			if (rsp[index] == 'P') {
+				cnt += 1;
+				prev = rsp[index];
+			}
+			break;
+		case 'P':
+			if (rsp[index] == 'R') {
+				cnt += 1;
+				prev = rsp[index];
+			}
+			break;
+		}
+		if (cnt == 3) {
+			set += 3;
+			cnt = 0;
+		}
+	}
+
+	return set;
+}
